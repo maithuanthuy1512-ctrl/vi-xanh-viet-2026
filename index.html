@@ -120,16 +120,7 @@
         }
         .vn-label b { display: block; font-size: 11px; font-weight: 800; }
         .vn-label small { display: block; font-size: 10px; font-weight: 700; color: #991b1b; }
-        .vn-flag { display: inline-block; width: 21px; height: 14px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
-        .vn-flag svg { display: block; width: 100%; height: 100%; border-radius: 2px; }
-        .vn-flag.sm { width: 18px; height: 12px; vertical-align: -2px; margin-right: 4px; }
-        /* Nhãn địa danh tiếng Việt trên bản đồ nền */
-        .place-label { background: transparent; border: none; }
-        .place-label span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; font-family: 'Lexend', sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; pointer-events: none; }
-        .pl-country span { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #78716c; }
-        .pl-city span { font-size: 11px; font-weight: 600; color: #44403c; }
-        .pl-city span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #44403c; vertical-align: 1px; }
-        .pl-sea span { font-size: 15px; font-weight: 700; font-style: italic; letter-spacing: 0.3em; color: #0369a1; }
+        .vn-flag { font-size: 15px; }
         #about summary::-webkit-details-marker { display: none; }
         /* Font chữ toàn trang: Lexend */
         body, .font-sans, .font-serif, button, input, select, textarea {
@@ -946,10 +937,9 @@
             map = L.map('vietnam-map', { zoomControl: false });
             map.fitBounds(VN_BOUNDS);
 
-            // Bản đồ nền KHÔNG kèm chữ (tránh tên nước ngoài), nhãn tiếng Việt do web tự vẽ
-            osmLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
+            // Lớp OpenStreetMap chuẩn 100% miễn phí, không cần API Key
+            osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 maxZoom: 19
             });
 
@@ -961,7 +951,6 @@
 
             osmLayer.addTo(map);
             L.control.zoom({ position: 'topright' }).addTo(map);
-            addPlaceLabels();
             addSovereigntyLayer();
             renderMapMarkers();
         }
@@ -976,35 +965,6 @@
               outline: [[11.6, 111.4], [11.6, 116.2], [7.6, 116.2], [7.6, 111.4]],
               islands: [[8.64, 111.92], [10.38, 114.48], [11.05, 114.28], [10.72, 115.80], [9.88, 114.33], [10.18, 114.36], [8.85, 112.83], [11.43, 114.33], [10.91, 114.08], [9.55, 112.89]] }
         ];
-        const VN_FLAG_SVG = '<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffff00" points="15,4 16.18,7.63 20,7.63 16.91,9.87 18.09,13.5 15,11.26 11.91,13.5 13.09,9.87 10,7.63 13.82,7.63"/></svg>';
-        const PLACE_LABELS = [
-            { t: 'Biển Đông', lat: 14.6, lng: 114.6, c: 'pl-sea', z: 0 },
-            { t: 'Trung Quốc', lat: 23.6, lng: 108.5, c: 'pl-country', z: 0 },
-            { t: 'Lào', lat: 19.6, lng: 102.6, c: 'pl-country', z: 0 },
-            { t: 'Thái Lan', lat: 15.3, lng: 101.2, c: 'pl-country', z: 0 },
-            { t: 'Campuchia', lat: 12.7, lng: 104.6, c: 'pl-country', z: 0 },
-            { t: 'Hà Nội', lat: 21.03, lng: 105.85, c: 'pl-city', z: 0 },
-            { t: 'Hải Phòng', lat: 20.86, lng: 106.68, c: 'pl-city', z: 7 },
-            { t: 'Huế', lat: 16.46, lng: 107.59, c: 'pl-city', z: 0 },
-            { t: 'Đà Nẵng', lat: 16.05, lng: 108.21, c: 'pl-city', z: 0 },
-            { t: 'Nha Trang', lat: 12.24, lng: 109.19, c: 'pl-city', z: 7 },
-            { t: 'Đà Lạt', lat: 11.94, lng: 108.44, c: 'pl-city', z: 7 },
-            { t: 'TP. Hồ Chí Minh', lat: 10.78, lng: 106.70, c: 'pl-city', z: 0 },
-            { t: 'Cần Thơ', lat: 10.03, lng: 105.78, c: 'pl-city', z: 0 },
-            { t: 'Phú Quốc', lat: 10.22, lng: 103.96, c: 'pl-city', z: 7 }
-        ];
-        function addPlaceLabels() {
-            const layers = PLACE_LABELS.map(p => ({ z: p.z, m: L.marker([p.lat, p.lng], {
-                icon: L.divIcon({ className: 'place-label ' + p.c, html: `<span>${p.t}</span>`, iconSize: null }),
-                interactive: false, keyboard: false
-            }) }));
-            const refresh = () => layers.forEach(({ z, m }) => {
-                if (map.getZoom() >= z) { if (!map.hasLayer(m)) m.addTo(map); }
-                else if (map.hasLayer(m)) map.removeLayer(m);
-            });
-            map.on('zoomend', refresh);
-            refresh();
-        }
         function addSovereigntyLayer() {
             ARCHIPELAGOS.forEach(a => {
                 L.polygon(a.outline, { color: '#dc2626', weight: 1.5, dashArray: '6 6', fill: true, fillColor: '#fef2f2', fillOpacity: 0.25, interactive: false }).addTo(map);
@@ -1012,11 +972,11 @@
                 L.marker([a.lat, a.lng], {
                     icon: L.divIcon({
                         className: 'vn-island-label',
-                        html: `<div class="vn-label"><span class="vn-flag">${VN_FLAG_SVG}</span><div><b>${a.name}</b><small>${a.sub}</small></div></div>`,
+                        html: `<div class="vn-label"><span class="vn-flag">🇻🇳</span><div><b>${a.name}</b><small>${a.sub}</small></div></div>`,
                         iconSize: null
                     }),
                     zIndexOffset: 1000
-                }).bindPopup(`<div class="p-3 text-xs"><div class="font-extrabold text-red-700 text-sm"><span class="vn-flag sm">${VN_FLAG_SVG}</span>${a.name}</div><p class="mt-1 text-stone-700">Thuộc chủ quyền của <b>nước Cộng hòa xã hội chủ nghĩa Việt Nam</b>, trực thuộc ${a.province}.</p></div>`).addTo(map);
+                }).bindPopup(`<div class="p-3 text-xs"><div class="font-extrabold text-red-700 text-sm">🇻🇳 ${a.name}</div><p class="mt-1 text-stone-700">Thuộc chủ quyền của <b>nước Cộng hòa xã hội chủ nghĩa Việt Nam</b>, trực thuộc ${a.province}.</p></div>`).addTo(map);
             });
         }
 
